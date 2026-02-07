@@ -47,6 +47,18 @@ stages:
           cache: false
     desc: "Train and evaluate the model"
 
+  tune:
+    cmd: python tune.py
+    deps:
+      - data/processed/processed_reviews.csv
+      - src/feature_extractor.py
+      - src/model_trainer.py
+      - config/config.yaml
+      - tune.py
+    outs:
+      - artifacts/best_params.json
+    desc: "Hyperparameter tuning stage"
+
 plots:
   - artifacts/confusion_matrix.png:
       template: confusion

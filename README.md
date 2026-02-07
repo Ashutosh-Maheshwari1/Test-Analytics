@@ -62,6 +62,8 @@ git clone <your-repo-url>
 cd Vibe
 ```
 
+You can also visit the public repository: https://github.com/Ashutosh-Maheshwari1/Test-Analytics
+
 2. **Create a virtual environment** (recommended)
 ```bash
 python -m venv venv
@@ -198,6 +200,14 @@ models/
 ## 🔍 Monitoring and Logging
 
 All pipeline activities are logged with timestamps and levels:
+
+## CI Status
+
+- GitHub Actions: ![CI](https://github.com/Ashutosh-Maheshwari1/Test-Analytics/actions/workflows/ci.yml/badge.svg)
+
+## DVC Artifacts
+
+Large artifacts (models) are tracked with DVC — see `dvc_remote/` for stored files when using a local DVC remote.
 - **INFO**: Pipeline progress milestones
 - **WARNING**: Data quality issues
 - **ERROR**: Critical pipeline failures
