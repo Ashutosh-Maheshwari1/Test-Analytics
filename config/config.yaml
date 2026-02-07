@@ -1,0 +1,61 @@
+# Machine Learning Pipeline Configuration
+
+# Data Configuration
+data:
+  raw_path: "data/raw/reviews.csv"
+  processed_path: "data/processed/processed_reviews.csv"
+  train_path: "data/processed/train_data.pkl"
+  test_path: "data/processed/test_data.pkl"
+  test_size: 0.2
+  random_state: 42
+  target_column: "label"
+  text_column: "text"
+
+# Text Preprocessing Configuration
+preprocessing:
+  lowercase: true
+  remove_punctuation: true
+  remove_numbers: false
+  remove_stopwords: true
+  min_length: 3
+  max_length: 500
+
+# Feature Extraction Configuration
+feature_extraction:
+  method: "tfidf"  # Options: "tfidf", "word2vec", "fasttext"
+  max_features: 5000
+  ngram_range: [1, 2]  # (min_n, max_n)
+  min_df: 2
+  max_df: 0.95
+
+# Model Configuration
+model:
+  type: "logistic_regression"  # Options: "logistic_regression", "naive_bayes", "random_forest", "svm"
+  hyperparameters:
+    C: 1.0
+    max_iter: 1000
+    solver: "lbfgs"
+    random_state: 42
+
+# Training Configuration
+training:
+  random_state: 42
+  validation_split: 0.2
+  epochs: 50
+  batch_size: 32
+
+# Evaluation Configuration
+evaluation:
+  metrics: ["accuracy", "precision", "recall", "f1"]
+  average_type: "weighted"
+
+# MLflow Configuration
+mlflow:
+  experiment_name: "text_classification"
+  tracking_uri: "file:./mlruns"
+  artifacts_dir: "./artifacts"
+
+# Logging Configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"

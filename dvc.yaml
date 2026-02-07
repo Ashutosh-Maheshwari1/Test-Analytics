@@ -1,0 +1,58 @@
+stages:
+  data_load:
+    cmd: python -c "from pipeline import run_pipeline; from src.data_loader import DataLoader; from src.utils import load_config; config = load_config(); loader = DataLoader(config); df = loader.load_data()"
+    deps:
+      - src/data_loader.py
+      - config/config.yaml
+    outs:
+      - data/raw/reviews.csv
+    desc: "Load data from sources"
+
+  preprocess:
+    cmd: python -c "from pipeline import run_pipeline; from src.preprocessor import TextPreprocessor; from src.data_loader import DataLoader; from src.utils import load_config; config = load_config(); loader = DataLoader(config); df = loader.load_data(); prep = TextPreprocessor(config); df = prep.preprocess_dataframe(df, config['data']['text_column']); df.to_csv(config['data']['processed_path'], index=False)"
+    deps:
+      - data/raw/reviews.csv
+      - src/preprocessor.py
+      - config/config.yaml
+    outs:
+      - data/processed/processed_reviews.csv
+    desc: "Preprocess text data"
+
+  feature_extraction:
+    cmd: python -c "from pipeline import run_pipeline; from src.feature_extractor import FeatureExtractor; from src.data_loader import DataLoader; from src.preprocessor import TextPreprocessor; from src.utils import load_config; import pandas as pd; config = load_config(); df = pd.read_csv(config['data']['processed_path']); fe = FeatureExtractor(config); X_features = fe.fit_and_transform(df[config['data']['text_column']]); fe.save_vectorizer('models/vectorizer.pkl')"
+    deps:
+      - data/processed/processed_reviews.csv
+      - src/feature_extractor.py
+      - config/config.yaml
+    outs:
+      - models/vectorizer.pkl
+    desc: "Extract features from text"
+
+  train_eval:
+    cmd: python pipeline.py
+    deps:
+      - data/raw/reviews.csv
+      - src/model_trainer.py
+      - src/evaluator.py
+      - config/config.yaml
+      - pipeline.py
+    outs:
+      - models/text_classification_model.pkl
+      - models/vectorizer.pkl
+      - artifacts/classification_report.txt
+      - artifacts/confusion_matrix.png
+      - artifacts/roc_curve.png
+    metrics:
+      - metrics.json:
+          cache: false
+    desc: "Train and evaluate the model"
+
+plots:
+  - artifacts/confusion_matrix.png:
+      template: confusion
+      x: actual
+      y: predicted
+  - artifacts/roc_curve.png:
+      template: linear
+      x: fpr
+      y: tpr
